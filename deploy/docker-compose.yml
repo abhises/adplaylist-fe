@@ -11,7 +11,15 @@ services:
     environment:
       # The server has ~1 GB RAM shared with another site; keep Node's heap small.
       NODE_OPTIONS: --max-old-space-size=192
+      # glibc otherwise keeps a malloc arena per thread, and the fragmented
+      # native memory (outside the 192 MB heap) pushed the process to ~330 MB
+      # and into the OOM killer repeatedly (Nov 22–27, then the server froze).
+      MALLOC_ARENA_MAX: "2"
     mem_limit: 350m
+    # No swap for this container: without this it could also use 350 MB of
+    # swap, and the swapping froze the whole (shared) server on 2026-11-30.
+    # Better to be killed and restarted in a few seconds.
+    memswap_limit: 350m
     ports:
       - "127.0.0.1:3010:3000"
     healthcheck:

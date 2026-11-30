@@ -52,6 +52,9 @@ const nextConfig: NextConfig = {
   // The Docker image (see Dockerfile) sets NEXT_STANDALONE=1 to get a
   // self-contained server in .next/standalone. Vercel builds stay as before.
   ...(process.env.NEXT_STANDALONE === "1" ? { output: "standalone" as const } : {}),
+  // Keep rendered pages and fetch results on disk (.next/cache) instead of
+  // up to 50 MB in memory: the production server has very little RAM.
+  cacheMaxMemorySize: 0,
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];
   },
