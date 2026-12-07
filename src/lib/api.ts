@@ -972,7 +972,7 @@ export const api = {
 
   getAds: (params?: Record<string, string>) => {
     const qs = params ? `?${new URLSearchParams(params).toString()}` : "";
-    return request<{ ads: Ad[] }>(`/api/ads${qs}`);
+    return request<{ ads: Ad[]; total?: number }>(`/api/ads${qs}`);
   },
 
   getAd: (id: string) => request<{ ad: Ad }>(`/api/ads/${id}`),

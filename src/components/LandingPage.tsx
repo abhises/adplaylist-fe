@@ -239,6 +239,8 @@ export default function LandingPage() {
   const [requestType, setRequestType] = useState<RequestType>("market");
   // null while the first fetch is in flight; [] if it failed.
   const [liveAds, setLiveAds] = useState<LibraryAd[] | null>(null);
+  // How many ads the whole library holds (the list above is only this page's).
+  const [libraryTotal, setLibraryTotal] = useState<number | null>(null);
   // A random position per ad, drawn once per visit, so the hero's picks show
   // in a different order each visit without reshuffling on every render.
   const [heroRank, setHeroRank] = useState<Map<string, number>>(new Map());
@@ -248,9 +250,10 @@ export default function LandingPage() {
     api
       // Only the ads picked for this page, not the whole library.
       .getAds({ home: "1" })
-      .then(({ ads }) => {
+      .then(({ ads, total }) => {
         if (cancelled) return;
         setLiveAds(ads);
+        setLibraryTotal(total ?? null);
         setHeroRank(new Map(shuffle(ads).map((ad, i) => [ad.id, i])));
       })
       .catch(() => {
@@ -425,7 +428,9 @@ export default function LandingPage() {
               <div className="flex min-w-0 flex-1 items-center gap-[10px] bg-[#F3F2F0] px-[14px] py-[10px] text-[14px] text-[#6b6864]">
                 <span className="h-3 w-3 shrink-0 rounded-full border-2 border-[#6b6864]" />
                 <span className="truncate">
-                  {liveAds?.length ? t.hero.search(liveAds.length.toLocaleString(locale)) : t.hero.searchEmpty}
+                  {libraryTotal || liveAds?.length
+                    ? t.hero.search((libraryTotal || liveAds?.length || 0).toLocaleString(locale))
+                    : t.hero.searchEmpty}
                 </span>
               </div>
               <span className="bg-[#EC3016] px-[14px] py-[9px] text-[13px] font-bold whitespace-nowrap text-white">{t.hero.request}</span>
