@@ -50,11 +50,11 @@ const TABS = ["Open", "Delivered", "Declined"] as const;
 
 // value is what gets saved on the request; size and use are what the form shows.
 const SIZE_NEEDED_OPTIONS = [
-  { value: "1080 x 1080 Feed", size: "1080 × 1080", use: "Feed" },
-  { value: "1080 x 1920 Story", size: "1080 × 1920", use: "Story" },
-  { value: "300 x 250 Display", size: "300 × 250", use: "Display" },
-  { value: "728 x 90 Leaderboard", size: "728 × 90", use: "Leaderboard" },
-  { value: "970 x 250 Billboard", size: "970 × 250", use: "Billboard" },
+  { value: "1200 x 1200 Google Ads", size: "1200 × 1200", use: "1:1 · Google Ads" },
+  { value: "1080 x 1080 Square post", size: "1080 × 1080", use: "1:1 · Instagram/Facebook square" },
+  { value: "1080 x 1350 Portrait post", size: "1080 × 1350", use: "4:5 · Instagram/Facebook portrait" },
+  { value: "1080 x 566 Landscape", size: "1080 × 566", use: "1.91:1 · Facebook/LinkedIn landscape" },
+  { value: "1080 x 1920 Stories & Reels", size: "1080 × 1920", use: "9:16 · Stories, Reels, TikTok" },
   { value: "All standard sizes", size: "All standard sizes", use: "Every size above" },
 ];
 const ALL_SIZES = "All standard sizes";
