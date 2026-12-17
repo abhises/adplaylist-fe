@@ -9,9 +9,9 @@ import {
   type User,
 } from "@/lib/api";
 
-// How long someone browses the library before the questionnaire pops up,
-// and how long a "Skip for now" holds it off.
-const POPUP_DELAY_MS = 5000;
+// How long someone is on a page before the questionnaire pops up, and how
+// long a "Skip for now" holds it off.
+const POPUP_DELAY_MS = 2000;
 const SKIP_COOLDOWN_DAYS = 7;
 const MAX_COMPETITORS = 5;
 export const ONBOARDING_STEPS = 4;
@@ -238,7 +238,7 @@ export function OnboardingQuestion({
   );
 }
 
-// Pops up a few seconds into browsing the library for clients who haven't
+// Pops up a couple of seconds into any page for clients who haven't
 // answered yet (or skipped more than a week ago). Each step is saved as they
 // go, so closing halfway keeps what they've told us.
 export default function OnboardingPopup({ user }: { user: User }) {

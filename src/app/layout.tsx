@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Archivo, JetBrains_Mono } from "next/font/google";
 import ImageGuard from "@/components/ImageGuard";
+import OnboardingGate from "@/components/OnboardingGate";
 import ReferralCapture from "@/components/ReferralCapture";
 import { AuthProvider } from "@/lib/AuthProvider";
 import { ThemeProvider } from "@/lib/ThemeProvider";
@@ -73,6 +74,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             <AuthProvider>
               <ImageGuard />
               <ReferralCapture />
+              <OnboardingGate />
               <ToastProvider>
                 <NotificationsProvider>{children}</NotificationsProvider>
               </ToastProvider>

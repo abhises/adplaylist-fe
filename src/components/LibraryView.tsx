@@ -10,7 +10,6 @@ import AdCard from "@/components/AdCard";
 import CategoryFilter from "@/components/CategoryFilter";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import FeedbackPanel from "@/components/FeedbackPanel";
-import OnboardingPopup from "@/components/OnboardingQuestionnaire";
 import Pagination, { usePagination } from "@/components/Pagination";
 import SavedFiltersBar from "@/components/SavedFiltersBar";
 import LoadingScreen from "@/components/LoadingScreen";
@@ -1147,7 +1146,6 @@ export default function LibraryView({
       />
 
       {user && <FeedbackPanel user={user} />}
-      {user && <OnboardingPopup user={user} />}
       <UpgradePrompt reason={saveLocked ? "save" : null} onClose={() => setSaveLocked(false)} />
       <SignUpPrompt reason={signUpPrompt} onClose={() => setSignUpPrompt(null)} />
     </div>
