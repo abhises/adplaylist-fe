@@ -770,6 +770,26 @@ export interface CancellationFeedback {
   createdAt: string;
 }
 
+// A customer who signed up, for Admin → Sign-ups.
+export interface AdminSignup {
+  id: number;
+  fullName: string;
+  email: string;
+  signedUpWith: "email" | "google";
+  createdAt: string;
+  deactivatedAt: string | null;
+  // A card is saved in Stripe (the free trial has started), or once was.
+  cardAdded: boolean;
+  company: string | null;
+  plan: string | null;
+  creditVolume: number;
+  billingCycle: string | null;
+  status: string | null;
+  trialEndsAt: string | null;
+  currentPeriodEnd: string | null;
+  paymentRequired: boolean;
+}
+
 export interface SavedFilter {
   id: number;
   name: string;
@@ -1214,6 +1234,8 @@ export const api = {
     request<{ answers: AdminOnboardingAnswers[] }>("/api/admin/onboarding"),
 
   getUsers: () => request<{ users: AdminUser[] }>("/api/admin/users"),
+
+  getSignups: () => request<{ signups: AdminSignup[] }>("/api/admin/signups"),
 
   createUser: (data: NewUserInput) =>
     request<{ user: AdminUser }>("/api/admin/users", {
