@@ -87,6 +87,8 @@ export type Ad = {
   reviewerSlug?: string;
 };
 
+export type RelatedAds = { prevAd: Ad | null; nextAd: Ad | null; related: Ad[] };
+
 // The editorial sections of an ad's public page. Every part is optional.
 export type AdContent = {
   takeaways?: { format?: string; bestFor?: string; hook?: string; reuse?: string };
@@ -808,12 +810,16 @@ async function request<T>(
 
   // The sign-in session is an httpOnly cookie for the API's domain.
   const res = await fetch(`${API_URL}${path}`, { ...options, headers, credentials: "include" });
-  const body = await res.json().catch(() => ({}));
 
   if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
     throw new ApiError(res.status, body.error ?? "Request failed", body);
   }
-  return body as T;
+  // Some calls answer with nothing (204). Anything else that isn't complete
+  // JSON is a failure, not an empty answer: a response cut off halfway used
+  // to come back as {} and crash the page using it.
+  const text = await res.text();
+  return (text ? JSON.parse(text) : {}) as T;
 }
 
 export const api = {
@@ -979,14 +985,14 @@ export const api = {
   // Signs out every device, this one included.
   logoutEverywhere: () => request<void>("/api/auth/logout-all", { method: "POST" }),
 
-  // The whole library for the grid: card fields only, without the long text
-  // (creativeDescription, primaryText, description, cta…) or credited
-  // people, which only an ad's own page shows.
+  // The other ads an ad's page links to, picked by the server. Card fields
+  // only. Never load the whole library for this: it's several MB per page
+  // view and ran the website out of memory.
+  getRelatedAds: (id: string) =>
+    request<RelatedAds>(`/api/ads/${id}/related`, { cache: "no-store" }),
+
   // Never cached, on the server or in the browser, so an ad that was just
   // added, edited or deleted shows on the very next load.
-  getLibraryAds: () =>
-    request<{ ads: Ad[] }>("/api/ads?view=card", { cache: "no-store" }),
-
   getLibraryPage: (query: string, init?: RequestInit) =>
     request<LibraryPage>(`/api/ads/library?${query}`, { cache: "no-store", ...init }),
 

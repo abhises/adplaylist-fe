@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { connection } from "next/server";
 import AdDetailView from "@/components/AdDetailView";
-import { api, ApiError, type Ad, type Author } from "@/lib/api";
+import { api, ApiError, type Ad, type Author, type RelatedAds } from "@/lib/api";
 import {
   adDates,
   adImageAlt,
@@ -12,7 +12,6 @@ import {
   resolveGuides,
 } from "@/lib/adPage";
 import { creativeSize } from "@/lib/ads";
-import { adNeighbors, relatedAds } from "@/lib/relatedAds";
 import { jsonLd, SITE_NAME, SITE_URL } from "@/lib/site";
 
 // Public and indexable: an ad's page is rendered on the server with all its
@@ -83,13 +82,12 @@ function person(author: Author) {
 export default async function AdPage({ params }: PageProps<"/ads/[id]">) {
   await connection();
   const { id } = await params;
-  const [ad, ads, posts] = await Promise.all([
+  const [ad, others, posts] = await Promise.all([
     getAd(id),
-    // For "More like this" and previous/next: card fields are enough.
+    // "More like this" and previous/next. The page still works without them.
     api
-      .getLibraryAds()
-      .then((res) => res.ads)
-      .catch(() => [] as Ad[]),
+      .getRelatedAds(id)
+      .catch((): RelatedAds => ({ prevAd: null, nextAd: null, related: [] })),
     api
       .getPublicBlogPosts()
       .then((res) => res.posts)
@@ -186,8 +184,9 @@ export default async function AdPage({ params }: PageProps<"/ads/[id]">) {
       <AdDetailView
         key={ad.id}
         initialAd={ad}
-        {...adNeighbors(ad, ads)}
-        related={relatedAds(ad, ads)}
+        prevAd={others.prevAd}
+        nextAd={others.nextAd}
+        related={others.related}
         guides={resolveGuides(ad.content?.relatedGuides, posts)}
       />
     </>

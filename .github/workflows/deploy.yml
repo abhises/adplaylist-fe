@@ -38,7 +38,7 @@ jobs:
         run: |
           mkdir -p ship
           gzip -c /tmp/adplaylist-fe.tar > ship/adplaylist-fe.tar.gz
-          cp deploy/docker-compose.yml ship/
+          cp deploy/docker-compose.yml deploy/restart-if-unhealthy.sh ship/
 
       - name: Copy image and compose file to the server
         if: github.event_name != 'pull_request'
@@ -64,7 +64,7 @@ jobs:
             set -e
             cd ~/adplaylist-web
             gunzip -c incoming/adplaylist-fe.tar.gz | docker load
-            mv incoming/docker-compose.yml .
+            mv incoming/docker-compose.yml incoming/restart-if-unhealthy.sh .
             rm -f incoming/adplaylist-fe.tar.gz
 
             PREV=$(grep '^WEB_TAG=' .env | cut -d= -f2)
@@ -86,6 +86,10 @@ jobs:
               docker compose up -d
               exit 1
             fi
+
+            # Every minute: restart the website if it's stuck (see the script).
+            CRON='* * * * * sh $HOME/adplaylist-web/restart-if-unhealthy.sh'
+            { crontab -l 2>/dev/null | grep -v restart-if-unhealthy.sh || true; echo "$CRON"; } | crontab -
 
             # Keep the current and previous image (for rollback); drop older ones.
             docker images adplaylist-fe --format '{{.Tag}}' \
